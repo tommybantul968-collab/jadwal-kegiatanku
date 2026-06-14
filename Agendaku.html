@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Jadwal Agenda - Tommy</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --danger: #e74c3c;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --light: #ecf0f1;
+            --khusus: #8e44ad;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            min-height: 100vh;
+        }
+
+        .app-container { display: flex; min-height: 100vh; }
+
+        .sidebar {
+            width: 250px;
+            background-color: var(--primary);
+            color: white;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+        }
+
+        .sidebar h2 {
+            font-size: 22px;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #34495e;
+        }
+
+        .menu-item {
+            padding: 12px 15px;
+            cursor: pointer;
+            border-radius: 5px;
+            margin-bottom: 5px;
+            transition: 0.3s;
+            font-size: 14px;
+        }
+
+        .menu-item:hover { background-color: rgba(255,255,255,0.1); }
+        .menu-item.active { background-color: var(--secondary); }
+        .menu-item.logout { margin-top: auto; background-color: #c0392b; }
+        .menu-item.logout:hover { background-color: #a93226; }
+
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            padding: 30px;
+            width: calc(100% - 250px);
+        }
+
+        .login-page {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+        }
+
+        .login-card {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            width: 400px;
+            text-align: center;
+        }
+
+        .login-card h2 { color: var(--primary); margin-bottom: 10px; }
+        .login-card p { color: #7f8c8d; margin-bottom: 25px; }
+        .login-card input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.3s;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .btn-admin { background-color: var(--danger); color: white; }
+        .btn-admin:hover { background-color: #c0392b; }
+        .btn-tamu { background-color: var(--secondary); color: white; }
+        .btn-tamu:hover { background-color: #2980b9; }
+        .btn-link { background: none; color: var(--secondary); text-decoration: underline; cursor: pointer; border: none; }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 { color: var(--primary); font-size: 24px; }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .badge-admin { background-color: var(--success); color: white; }
+        .badge-tamu { background-color: var(--secondary); color: white; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .card h3 { font-size: 14px; color: #7f8c8d; margin-bottom: 10px; }
+        .card .number { font-size: 36px; font-weight: bold; color: var(--primary); }
+
+        .section-title { color: var(--primary); margin-bottom: 20px; font-size: 18px; }
+
+        .form-section, .table-section, .laporan-section {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+        }
+
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label { font-size: 12px; font-weight: bold; color: #7f8c8d; margin-bottom: 6px; }
+        .form-group input, .form-group select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .btn-simpan {
+            background-color: var(--success);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .btn-simpan:hover { background-color: #219150; }
+
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ecf0f1; }
+        th { background-color: #f8f9fa; color: #7f8c8d; font-size: 12px; text-transform: uppercase; }
+        tr:hover { background-color: #f8f9fa; }
+
+        .badge-status {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .status-diagendakan { background-color: #e8f8f5; color: #27ae60; }
+        .status-ditunda { background-color: #fef9e7; color: #f39c12; }
+        .status-dibatalkan { background-color: #fdedec; color: #e74c3c; }
+        .kategori-umum { background-color: #ebf5fb; color: #2980b9; }
+        .kategori-khusus { background-color: #f5eef8; color: #8e44ad; }
+
+        .btn-hapus {
+            background-color: var(--danger);
+            color: white;
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .btn-hapus:hover { background-color: #c0392b; }
+        .btn-keluar { background-color: #7f8c8d; color: white; width: auto; }
+        .btn-print {
+            background-color: var(--secondary);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .view-only-note {
+            background-color: #fff3cd;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            color: #856404;
+        }
+
+        .hidden { display: none !important; }
+
+        /* Laporan Styles */
+        .laporan-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .chart-title {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .bar-container {
+            margin-bottom: 10px;
+        }
+
+        .bar-label {
+            font-size: 12px;
+            margin-bottom: 5px;
+            color: #7f8c8d;
+        }
+
+        .bar-wrapper {
+            background-color: #ecf0f1;
+            border-radius: 5px;
+            height: 25px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .bar-fill.green { background-color: var(--success); }
+        .bar-fill.yellow { background-color: var(--warning); }
+        .bar-fill.red { background-color: var(--danger); }
+        .bar-fill.blue { background-color: var(--secondary); }
+        .bar-fill.purple { background-color: var(--khusus); }
+
+        .summary-box {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .summary-item {
+            background: linear-gradient(135deg, var(--primary) 0%, #34495e 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .summary-item .value {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .summary-item .label {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; width: 100%; }
+            .summary-box { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== HALAMAN LOGIN ==================== -->
+    <div id="halaman-login" class="login-page">
+        <div class="login-card">
+            <h2>Agenda Tommy</h2>
+            <p>Sistem Jadwal Kegiatan</p>
+            
+            <div id="form-password-admin" class="hidden">
+                <input type="password" id="input-password" placeholder="Masukkan Password Admin">
+                <button class="btn btn-admin" onclick="cekPassword()">Masuk Admin</button>
+                <button class="btn-link" onclick="tampilkanOpsiLogin()">← Kembali</button>
+            </div>
+
+            <div id="opsi-utama">
+                <button class="btn btn-admin" onclick="tampilkanFormAdmin()">Masuk sebagai Admin</button>
+                <button class="btn btn-tamu" onclick="masukModeTamu()">Masuk sebagai Tamu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== HALAMAN ADMIN ==================== -->
+    <div id="halaman-admin" class="app-container hidden">
+        <div class="sidebar">
+            <h2>Admin Panel</h2>
+            <div class="menu-item active" onclick="tampilkanDashboard()" id="menu-dashboard">📅 Dashboard</div>
+            <div class="menu-item" onclick="tampilkanLaporan()" id="menu-laporan">📊 Laporan Bulan Ini</div>
+            <div class="menu-item logout" onclick="logout()">🚪 Logout</div>
+        </div>
+
+        <div class="main-content">
+            <!-- ========== DASHBOARD ========== -->
+            <div id="halaman-dashboard">
+                <div class="header">
+                    <h1>Dashboard Jadwal Agenda</h1>
+                    <span class="badge badge-admin">Admin Mode</span>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="card">
+                        <h3>📅 Agenda Hari Ini</h3>
+                        <div class="number" id="stat-hari-ini">0</div>
+                    </div>
+                    <div class="card">
+                        <h3>📅 Agenda Besok</h3>
+                        <div class="number" id="stat-besok">0</div>
+                    </div>
+                    <div class="card">
+                        <h3>📊 Total Agenda</h3>
+                        <div class="number" id="stat-total">0</div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3 class="section-title">➕ Tambah Jadwal Baru</h3>
+                    <form class="form-grid" onsubmit="event.preventDefault(); tambahAgenda();">
+                        <div class="form-group">
+                            <label>Hari / Tanggal</label>
+                            <input type="date" id="input-tanggal" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Jam Mulai</label>
+                            <input type="time" id="input-jam-mulai" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Jam Selesai</label>
+                            <input type="time" id="input-jam-selesai">
+                        </div>
+                        <div class="form-group">
+                            <label>Kategori</label>
+                            <select id="input-kategori">
+                                <option value="Umum">Umum</option>
+                                <option value="Khusus">Khusus</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Status</label>
+                            <select id="input-status">
+                                <option value="Diagendakan">Diagendakan</option>
+                                <option value="Ditunda">Ditunda</option>
+                                <option value="Dibatalkan">Dibatalkan</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Judul Agenda</label>
+                            <input type="text" id="input-judul" value="Tommy" placeholder="Nama kegiatan">
+                        </div>
+                    </form>
+                    <button class="btn-simpan" onclick="tambahAgenda()">💾 Simpan Agenda</button>
+                </div>
+
+                <div class="table-section">
+                    <h3 class="section-title">📋 Daftar Jadwal Agenda</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Hari/Tanggal</th>
+                                <th>Jam</th>
+                                <th>Judul</th>
+                                <th>Kategori</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabel-admin"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ========== HALAMAN LAPORAN ========== -->
+            <div id="halaman-laporan" class="hidden">
+                <div class="header">
+                    <h1>Laporan Bulan Ini</h1>
+                    <span class="badge badge-admin">Admin Mode</span>
+                </div>
+
+                <div class="laporan-section">
+                    <div class="laporan-header">
+                        <h3 class="section-title">📊 Ringkasan Bulan <span id="nama-bulan-ini">Mei 2024</span></h3>
+                        <button class="btn-print" onclick="cetakLaporan()">🖨️ Cetak Laporan</button>
+                    </div>
+
+                    <!-- Ringkasan Jumlah -->
+                    <div class="summary-box">
+                        <div class="summary-item">
+                            <div class="value" id="laporan-total">0</div>
+                            <div class="label">Total Agenda</div>
+                        </div>
+                        <div class="summary-item" style="background: linear-gradient(135deg, #27ae60 0%, #1e8449 100%);">
+                            <div class="value" id="laporan-selesai">0</div>
+                            <div class="label">Selesai</div>
+                        </div>
+                        <div class="summary-item" style="background: linear-gradient(135deg, #f39c12 0%, #d68910 100%);">
+                            <div class="value" id="laporan-ditunda">0</div>
+                            <div class="label">Ditunda</div>
+                        </div>
+                        <div class="summary-item" style="background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);">
+                            <div class="value" id="laporan-batal">0</div>
+                            <div class="label">Dibatalkan</div>
+                        </div>
+                    </div>
+
+                    <!-- Grafik Batang -->
+                    <div class="chart-grid">
+                        <div class="chart-card
+                            <div class="chart-title">Status Agenda</div>
+                            <div class="bar-container">
+                                <div class="bar-label">Selesai</div>
+                                <div class="bar-wrapper">
+                                    <div class="bar-fill green" id="bar-selesai" style="width: 0%;">0%</div>
+                                </div>
+                            </div>
+                            <div class="bar-container">
+                                <div class="bar-label">Ditunda</div>
+                                <div class="bar-wrapper">
+                                    <div class="bar-fill yellow" id="bar-ditunda" style="width: 0%;">0%</div>
+                                </div>
+                            </div>
+                            <div class="bar-container">
+                                <div class="bar-label">Dibatalkan</div>
+                                <div class="bar-wrapper">
+                                    <div class="bar-fill red" id="bar-batal" style="width: 0%;">0%</div>
+                                </div>
+                            </div>
+                            <div class="bar-container">
+                                <div class="bar-label">Umum</div>
+                                <div class="bar-wrapper">
+                                    <div class="bar-fill blue" id="bar-umum" style="width: 0%;">0%</div>
+                                </div>
+                            </div>
+                            <div class="bar-container">
+                                <div class="bar-label">Khusus</div>
+                                <div class="bar-wrapper">
+                                    <div class="bar-fill purple" id="bar-khusus" style="width: 0%;">0%</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== HALAMAN TAMU ==================== -->
+    <div id="halaman-tamu" class="app-container hidden">
+        <div class="sidebar">
+            <h2>Agenda Tommy</h2>
+            <div class="menu-item active" onclick="tampilkanJadwalTamu()" id="menu-jadwal-tamu">📅 Jadwal Agenda</div>
+            <div class="menu-item logout" onclick="logout()">🚪 Keluar</div>
+        </div>
+
+        <div class="main-content">
+            <div class="header">
+                <h1>Jadwal Agenda</h1>
+                <span class="badge badge-tamu">Tamu Mode</span>
+            </div>
+
+            <div id="view-only-note" class="view-only-note">
+                Anda sedang melihat jadwal dalam mode Tamu. Untuk mengelola jadwal, silakan masuk sebagai Admin.
+            </div>
+
+            <div class="table-section">
+                <h3 class="section-title">📋 Daftar Jadwal Agenda</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Hari/Tanggal</th>
+                            <th>Jam</th>
+                            <th>Judul</th>
+                            <th>Kategori</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabel-tamu"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Agenda (Contoh Awal)
+        let dataAgenda = [
+            { tanggal: '2024-05-01', jamMulai: '09:00', jamSelesai: '10:00', judul: 'Rapat Tim', kategori: 'Umum', status: 'Diagendakan' },
+            { tanggal: '2024-05-02', jamMulai: '14:00', jamSelesai: '15:30', judul: 'Presentasi Proyek', kategori: 'Khusus', status: 'Ditunda' },
+            { tanggal: '2024-05-03', jamMulai: '11:00', jamSelesai: '12:00', judul: 'Diskusi Klien', kategori: 'Umum', status: 'Dibatalkan' },
+        ];
+
+        // Fungsi untuk Menampilkan Halaman Login
+        function tampilkanOpsiLogin() {
+            document.getElementById('halaman-login').classList.remove('hidden');
+            document.getElementById('halaman-admin').classList.add('hidden');
+            document.getElementById('halaman-tamu').classList.add('hidden');
+            document.getElementById('form-password-admin').classList.add('hidden');
+            document.getElementById('opsi-utama').classList.remove('hidden');
+        }
+
+        // Fungsi untuk Menampilkan Form Login Admin
+        function tampilkanFormAdmin() {
+            document.getElementById('form-password-admin').classList.remove('hidden');
+            document.getElementById('opsi-utama').classList.add('hidden');
+        }
+
+        // Fungsi untuk Cek Password Admin
+        function cekPassword() {
+            const password = document.getElementById('input-password').value;
+            if (password === 'admin123') {
+                masukModeAdmin();
+            } else {
+                alert('Password salah! Silakan coba lagi.');
+                document.getElementById('input-password').value = '';
+            }
+        }
+
+        // Fungsi untuk Masuk Mode Admin
+        function masukModeAdmin() {
+            document.getElementById('halaman-login').classList.add('hidden');
+            document.getElementById('halaman-admin').classList.remove('hidden');
+            document.getElementById('halaman-tamu').classList.add('hidden');
+            tampilkanDashboard();
+        }
+        // Fungsi untuk Masuk Mode Tamu
+        function masukModeTamu() {
+            document.getElementById('halaman-login').classList.add('hidden');
+            document.getElementById('halaman-admin').classList.add('hidden');
+            document.getElementById('halaman-tamu').classList.remove('hidden');
+            tampilkanJadwalTamu();
+        }
+        // Fungsi untuk Logout
+        function logout() {
+            if (confirm('Apakah Anda yakin ingin keluar?')) {
+                tampilkanOpsiLogin();
+            }
+        }
+        // Fungsi untuk Menampilkan Dashboard Admin
+        function tampilkanDashboard() {
+            document.getElementById('halaman-dashboard').classList.remove('hidden');
+            document.getElementById('halaman-laporan').classList.add('hidden');
+            document.getElementById('menu-dashboard').classList.add('active');
+            document.getElementById('menu-laporan').classList.remove('active');
+            updateStats();
+            renderTabelAdmin();
+        }
+        // Fungsi untuk Menampilkan Laporan
+        function tampilkanLaporan() {
+            document.getElementById('halaman-dashboard').classList.add('hidden');
+            document.getElementById('halaman-laporan').classList.remove('hidden');
+            document.getElementById('menu-dashboard').classList.remove('active');
+            document.getElementById('menu-laporan').classList.add('active');
+            updateLaporan();
+        }
+        // Fungsi untuk Menampilkan Jadwal di Mode Tamu
+        function tampilkanJadwalTamu() {
+            renderTabelTamu();
+        }
+        // Fungsi untuk Menambahkan Agenda Baru
+        function tambahAgenda() {
+            const tanggal = document.getElementById('input-tanggal').value;
+            const jamMulai = document.getElementById('input-jam-mulai').value;
+            const jamSelesai = document.getElementById('input-jam-selesai').value;
+            const kategori = document.getElementById('input-kategori').value;
+            const status = document.getElementById('input-status').value;
+            const judul = document.getElementById('input-judul').value;
+
+            if (!tanggal || !jamMulai || !judul) {
+                alert('Tanggal, Jam Mulai, dan Judul wajib diisi!');
+                return;
+            }
+
+            dataAgenda.push({ tanggal, jamMulai, jamSelesai, judul, kategori, status });
+            alert('Agenda berhasil ditambahkan!');
+            resetForm();
+            updateStats();
+            renderTabelAdmin();
+        }
+        // Fungsi untuk Reset Form Input
+        function resetForm() {
+            document.getElementById('input-tanggal').value = '';
+            document.getElementById('input-jam-mulai').value = '';
+            document.getElementById('input-jam-selesai').value = '';
+            document.getElementById('input-kategori').value = 'Umum';
+            document.getElementById('input-status').value = 'Diagendakan';
+            document.getElementById('input-judul').value = 'Tommy';
+        }
+        // Fungsi untuk Update Statistik di Dashboard
+        function updateStats() {
+            const hariIni = new Date().toISOString().split('T')[0];
+            const besok = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+
+            const statHariIni = dataAgenda.filter(agenda => agenda.tanggal === hariIni).length;
+            const statBesok = dataAgenda.filter(agenda => agenda.tanggal === besok).length;
+            const statTotal = dataAgenda.length;
+
+            document.getElementById('stat-hari-ini').textContent = statHariIni;
+            document.getElementById('stat-besok').textContent = statBesok;
+            document.getElementById('stat-total').textContent = statTotal;
+        }
+        // Fungsi untuk Render Tabel di Halaman Admin
+        function renderTabelAdmin() {
+            const tabelAdmin = document.getElementById('tabel-admin');
+            tabelAdmin.innerHTML = '';
+
+            dataAgenda.forEach((agenda, index) => {
+                const row = document.createElement('tr');
+
+                const tanggalCell = document.createElement('td');
+                tanggalCell.textContent = agenda.tanggal;
+                row.appendChild(tanggalCell);
+
+                const jamCell = document.createElement('td');
+                jamCell.textContent = `${agenda.jamMulai} - ${agenda.jamSelesai || '...'}`;
+                row.appendChild(jamCell);
+
+                const judulCell = document.createElement('td');
+                judulCell.textContent = agenda.judul;
+                row.appendChild(judulCell);
+
+                const kategoriCell = document.createElement('td');
+                const kategoriBadge = document.createElement('span');
+                kategoriBadge.classList.add('badge-status', agenda.kategori === 'Umum' ? 'kategori-umum' : 'kategori-khusus');
+                kategoriBadge.textContent = agenda.kategori;
+                kategoriCell.appendChild(kategoriBadge);
+                row.appendChild(kategoriCell);
+
+                const statusCell = document.createElement('td');
+                const statusBadge = document.createElement('span');
+                statusBadge.classList.add('badge-status');
+                if (agenda.status === 'Diagendakan') {
+                    statusBadge.classList.add('status-diagendakan');
+                    statusBadge.textContent = 'Diagendakan';
+                } else if (agenda.status === 'Ditunda') {
+                    statusBadge.classList.add('status-ditunda');
+                    statusBadge.textContent = 'Ditunda';
+                } else if (agenda.status === 'Dibatalkan') {
+                    statusBadge.classList.add('status-dibatalkan');
+                    statusBadge.textContent = 'Dibatalkan';
+                }
+                statusCell.appendChild(statusBadge);
+                row.appendChild(statusCell);
+
+                const aksiCell = document.createElement('td');
+                const btnHapus = document.createElement('button');
+                btnHapus.classList.add('btn-hapus');
+                btnHapus.textContent = 'Hapus';
+                btnHapus.onclick = () => hapusAgenda(index);
+                aksiCell.appendChild(btnHapus);
+                row.appendChild(aksiCell);
+
+                tabelAdmin.appendChild(row);
+            });
+        }
+        // Fungsi untuk Render Tabel di Halaman Tamu
+        function renderTabelTamu() {
+            const tabelTamu = document.getElementById('tabel-tamu');
+            tabelTamu.innerHTML = '';
+
+            dataAgenda.forEach(agenda => {
+                const row = document.createElement('tr');
+
+                const tanggalCell = document.createElement('td');
+                tanggalCell.textContent = agenda.tanggal;
+                row.appendChild(tanggalCell);
+
+                const jamCell = document.createElement('td');
+                jamCell.textContent = `${agenda.jamMulai} - ${agenda.jamSelesai || '...'}`;
+                row.appendChild(jamCell);
+
+                const judulCell = document.createElement('td');
+                judulCell.textContent = agenda.judul;
+                row.appendChild(judulCell);
+
+                const kategoriCell = document.createElement('td');
+                const kategoriBadge = document.createElement('span');
+                kategoriBadge.classList.add('badge-status', agenda.kategori === 'Umum' ? 'kategori-umum' : 'kategori-khusus');
+                kategoriBadge.textContent = agenda.kategori;
+                kategoriCell.appendChild(kategoriBadge);
+                row.appendChild(kategoriCell);
+
+                const statusCell = document.createElement('td');
+                const statusBadge = document.createElement('span');
+                statusBadge.classList.add('badge-status');
+                if (agenda.status === 'Diagendakan') {
+                    statusBadge.classList.add('status-diagendakan');
+                    statusBadge.textContent = 'Diagendakan';
+                } else if (agenda.status === 'Ditunda') {
+                    statusBadge.classList.add('status-ditunda');
+                    statusBadge.textContent = 'Ditunda';
+                } else if (agenda.status === 'Dibatalkan') {
+                    statusBadge.classList.add('status-dibatalkan');
+                    statusBadge.textContent = 'Dibatalkan';
+                }
+                statusCell.appendChild(statusBadge);
+                row.appendChild(statusCell);
+
+                tabelTamu.appendChild(row);
+            });
+        }
+        // Fungsi untuk Hapus Agenda
+        function hapusAgenda(index) {
+            if (confirm('Apakah Anda yakin ingin menghapus agenda ini?')) {
+                dataAgenda.splice(index, 1);
+                updateStats();
+                renderTabelAdmin();
+            }
+        }
+        // Fungsi untuk Update Laporan
+        function updateLaporan() {
+            const total = dataAgenda.length;
+            const selesai = dataAgenda.filter(agenda => agenda.status === 'Selesai').length;
+            const ditunda = dataAgenda.filter(agenda => agenda.status === 'Ditunda').length;
+            const batal = dataAgenda.filter(agenda => agenda.status === 'Dibatalkan').length;
+            const umum = dataAgenda.filter(agenda => agenda.kategori === 'Umum').length;
+            const khusus = dataAgenda.filter(agenda => agenda.kategori === 'Khusus').length;
+
+            document.getElementById('laporan-total').textContent = total;
+            document.getElementById('laporan-selesai').textContent = selesai;
+            document.getElementById('laporan-ditunda').textContent = ditunda;
+            document.getElementById('laporan-batal').textContent = batal;
+
+            document.getElementById('bar-selesai').style.width = total ? `${(selesai / total) * 100}%` : '0%';
+            document.getElementById('bar-ditunda').style.width = total ? `${(ditunda / total) * 100}%` : '0%';
+            document.getElementById('bar-batal').style.width = total ? `${(batal / total) * 100}%` : '0%';
+            document.getElementById('bar-umum').style.width = total ? `${(umum / total) * 100}%` : '0%';
+            document.getElementById('bar-khusus').style.width = total ? `${(khusus / total) * 100}%` : '0%';
+        }
+        // Fungsi untuk Cetak Laporan
+        function cetakLaporan() {
+            window.print();
+        }
+    </script>
+</body>
+</html>
